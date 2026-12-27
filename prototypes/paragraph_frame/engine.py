@@ -19,6 +19,7 @@ from pypdf.generic import (ArrayObject, DecodedStreamObject, DictionaryObject,
 from uniseg.linebreak import line_break_boundaries
 from pdfeditor.content_stream import ContentPage, serialized_event
 from pdfeditor.marked_content import observe_marked_content
+from pdfeditor.pdf_save import cloned_object_numbers
 from pdfeditor.shaped_font import ShapedFont
 
 class Refused(ValueError): pass
@@ -227,7 +228,7 @@ def _parent_array(writer,page):
 
 
 def _retag(writer,reader,page,paragraph,text):
-    lookup=writer._id_translated[id(reader)]
+    lookup=cloned_object_numbers(writer,reader)
     parent=writer.get_object(lookup[paragraph.parent]); refs=list(parent['/K'])
     first=refs[0]; leaf=first.get_object(); mcid=paragraph.scopes[0]['association']['mcid']
     arr=_parent_array(writer,page)

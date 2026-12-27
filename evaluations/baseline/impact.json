@@ -3,6 +3,8 @@
  "note": "Changed file pattern -> evaluations. direct: run in the normal tier (with the smoke set); related: added in the related tier; milestone: the change is broad enough to suggest the full milestone run. A file no rule covers is listed by eval_hub select (update this map when one is missed).",
  "rules": [
   {"pattern": "pdfeditor/*", "direct": ["fidelity"], "related": ["roundtrip", "multiedit", "placed", "decoration", "restore", "chain", "separate", "regression"], "milestone": true},
+  {"pattern": "pyproject.toml", "direct": ["fidelity"], "related": ["roundtrip", "multiedit", "placed", "decoration", "restore", "chain", "separate", "regression"], "milestone": true},
+  {"pattern": "requirements.lock.txt", "direct": ["fidelity"], "related": ["roundtrip", "multiedit", "placed", "decoration", "restore", "chain", "separate", "regression"], "milestone": true},
   {"pattern": "prototypes/paragraph_frame/engine.py", "direct": ["fidelity"], "related": ["roundtrip", "multiedit", "placed", "decoration", "restore", "chain", "separate", "regression"], "milestone": true},
   {"pattern": "prototypes/paragraph_frame/auto.py", "direct": ["fidelity", "chain"], "related": ["roundtrip", "multiedit", "placed", "decoration", "restore", "separate", "regression"], "milestone": true},
   {"pattern": "prototypes/paragraph_frame/auto_writer.py", "direct": ["fidelity", "decoration", "chain"], "related": ["roundtrip", "multiedit", "placed", "restore", "separate", "regression"]},

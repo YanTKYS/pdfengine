@@ -9,6 +9,7 @@ import pymupdf
 from pypdf import PdfReader,PdfWriter
 from pypdf.generic import DictionaryObject,NameObject,TextStringObject,DecodedStreamObject
 from pdfeditor.content_stream import ContentPage,number,serialized_event
+from pdfeditor.pdf_save import cloned_object_numbers
 from .auto_style import source_tokens
 from .audit import painting,semantic
 from PIL import Image,ImageChops,ImageDraw
@@ -267,7 +268,7 @@ def write(c,paragraphs,lines,fonts,spec,evidence,output,approval=None,moves=None
     # Page (top-left) coordinates to default user space, whatever the MediaBox origin.
     to_user=~c.page.transformation_matrix
     if any(a<insertion<b for a,b,_ in edits):raise Refused('insertion intersects removal')
-    writer=PdfWriter(clone_from=c.reader);page=writer.pages[spec['page']-1];lookup=writer._id_translated[id(c.reader)]
+    writer=PdfWriter(clone_from=c.reader);page=writer.pages[spec['page']-1];lookup=cloned_object_numbers(writer,c.reader)
     taken=set(form_write.program_fonts(c,invocation));built={};new_fonts={}
     for key,font in fonts.items():
         name='/PFAuto'+str(len(taken));

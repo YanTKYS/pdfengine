@@ -22,6 +22,7 @@ import pymupdf
 from pypdf import PdfReader
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from pdfeditor.content_stream import number, operators
+from pdfeditor.pdf_save import cloned_object_numbers
 from .engine import Refused
 from .text_space import inverse
 
@@ -310,7 +311,7 @@ def copy_on_write(writer, page, c, stream, invocation, data, fonts, gstates=None
     written objects; they are added to the resources of the program that
     draws them. Returns the clone summary (empty for the page program).
     """
-    lookup = writer._id_translated[id(c.reader)]
+    lookup = cloned_object_numbers(writer, c.reader)
     resources = DictionaryObject(dict(page['/Resources']))
     if not invocation:
         if fonts:

@@ -12,12 +12,12 @@ pdfengineの独自コードは、**GNU Affero General Public License version 3�
 
 ## 評価環境で確認した依存先
 
-下表はローカルのdist-infoと同梱ライセンスを確認した版です。`pyproject.toml`ではpypdfのみ完全固定で、ほかは許容バージョン範囲を指定しています。以下は主な実行時依存の整理であり、推移的依存・同梱資産の全一覧ではありません。
+下表はローカルのdist-infoと同梱ライセンスを確認した版です。`pyproject.toml`ではpypdfのみ完全固定で、ほかは許容バージョン範囲を指定しています。脆弱性の確認結果と版の選定理由は[依存ライブラリの確認](dependency-audit.md)にあります。以下は主な実行時依存の整理であり、推移的依存・同梱資産の全一覧ではありません。
 
 | ライブラリ・確認版 | 同梱表示 | 一次資料 |
 |---|---|---|
 | PyMuPDF 1.27.2.3 | GNU AGPL 3.0 または Artifex Commercial License | [PyMuPDF公式](https://pymupdf.readthedocs.io/en/latest/faq/index.html)、[MuPDF公式](https://mupdf.readthedocs.io/en/latest/license.html) |
-| pypdf 6.10.0 | BSD-3-Clause | [当該版LICENSE](https://github.com/py-pdf/pypdf/blob/6.10.0/LICENSE) |
+| pypdf 7.4.2 | BSD-3-Clause | [当該版LICENSE](https://github.com/py-pdf/pypdf/blob/7.4.2/LICENSE) |
 | fontTools 4.64.0 | MIT | [公式文書](https://fonttools.readthedocs.io/en/stable/) |
 | uniseg 0.10.1 | MIT | [公式ライセンス](https://uniseg-py.readthedocs.io/en/stable/license.html) |
 | uharfbuzz 0.55.0 | Apache-2.0 | [当該版LICENSE](https://github.com/harfbuzz/uharfbuzz/blob/v0.55.0/LICENSE) |
