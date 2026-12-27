@@ -1,4 +1,4 @@
-"""Full-save adapter preserving resource numbers' precision (pypdf 6.10)."""
+"""Full-save adapter preserving resource numbers' precision (pypdf 7)."""
 from io import BytesIO
 from collections.abc import Callable, Mapping
 import os
@@ -14,6 +14,16 @@ import pymupdf
 
 from .backend import PdfError
 from .pdf_primitives import preserve_primitive_tokens
+
+
+def cloned_object_numbers(writer, reader):
+    """Source object number -> ``writer``'s object number, for what it cloned from ``reader``.
+
+    pypdf keeps this in a private table keyed by (number, generation), next to
+    its own bookkeeping entries. The pinned version is the contract.
+    """
+    table = writer._id_translated[id(reader)]
+    return {key[0]: table[key] for key in sorted(k for k in table if isinstance(k, tuple))}
 
 
 def embedded_font_sha256(font):
@@ -255,7 +265,7 @@ def program_pdf_bytes(source, page_number, data, *, font_builders: Mapping[str, 
             for value in obj:
                 visit(value)
 
-    for root in (writer.root_object, writer._info, writer._ID, writer._encrypt_entry):
+    for root in (writer.root_object, writer._info, writer._file_identifiers, writer._encrypt_entry):
         visit(root)
     for index in range(len(writer._objects)):
         if index + 1 not in reachable:

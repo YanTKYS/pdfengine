@@ -6,10 +6,12 @@ import pytest
 from pypdf import PdfReader, PdfWriter
 from pypdf._crypt_providers import crypt_provider
 from pypdf.constants import UserAccessPermissions
+from pypdf.errors import LimitReachedError
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, IndirectObject, NameObject, NumberObject
 
 from pdfeditor.backend import PdfError
-from pdfeditor.pdf_save import font_fingerprints, program_pdf_bytes, publish_program
+from pdfeditor.pdf_primitives import preserve_primitive_tokens
+from pdfeditor.pdf_save import cloned_object_numbers, font_fingerprints, program_pdf_bytes, publish_program
 
 
 def _raw_pdf(tmp_path, *, array_contents=False, shared=False):
@@ -341,3 +343,49 @@ def test_new_font_graph_is_encrypted_with_original_credentials_and_permissions(t
         assert original.metadata['encryption'] == changed.metadata['encryption']
         assert 'NEW_FONT' in changed[0].get_text()
         assert original[1].get_pixmap().samples == changed[1].get_pixmap().samples
+
+
+def test_numbers_are_retained_on_every_parser_route(tmp_path):
+    """pypdf 7 builds most numbers inside read_object(), not NumberObject.read_from_stream()."""
+    # Under 20 bytes (read_object's own route) with more digits than FloatObject writes.
+    tokens = [b'0.000012345678912', b'3.14159265358', b'2.71828182845']
+    objects = [
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /ExtGState << /G 5 0 R >> >> >>',
+        b'<< /Length 3 >>\nstream\nq Q\nendstream',
+        b'<< /Type /ExtGState /Nested [ [ ' + tokens[0] + b' ] ] /Indirect 6 0 R /Commented 7 0 R >>',
+        tokens[1],                      # a number as an indirect object
+        b'% comment\n' + tokens[2],     # and after a comment
+    ]
+    output, offsets = bytearray(b'%PDF-1.7\n'), []
+    for number, obj in enumerate(objects, 1):
+        offsets.append(len(output))
+        output.extend(str(number).encode() + b' 0 obj\n' + obj + b'\nendobj\n')
+    startxref = len(output)
+    output.extend(b'xref\n0 8\n0000000000 65535 f \n' + b''.join(f'{o:010d} 00000 n \n'.encode() for o in offsets))
+    output.extend(b'trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n' + str(startxref).encode() + b'\n%%EOF\n')
+    source = tmp_path / 'numbers.pdf'
+    source.write_bytes(output)
+    encoded = program_pdf_bytes(source, 0, b'q Q')
+    for token in tokens:
+        assert token in encoded
+
+
+@pytest.mark.parametrize('read, data', [
+    (lambda stream: NumberObject.read_from_stream(stream), b'1' * 100),
+    (lambda stream: NameObject.read_from_stream(stream, None), b'/' + b'a' * 5000),
+])
+def test_lossless_adapter_keeps_pypdf_token_length_limits(read, data):
+    with pytest.raises(LimitReachedError):
+        preserve_primitive_tokens(read)(BytesIO(data + b' '))
+
+
+def test_cloned_object_numbers_map_source_numbers_to_the_clone(tmp_path):
+    """The private clone table the prototypes read; its key shape changed in pypdf 7."""
+    reader = PdfReader(_raw_pdf(tmp_path))
+    writer = PdfWriter(clone_from=reader)
+    lookup = cloned_object_numbers(writer, reader)
+    font = reader.pages[0]['/Resources']['/Font'].raw_get('/F1').idnum
+    assert writer.get_object(lookup[font])['/BaseFont'] == '/Courier'
+    assert all(type(number) is int for number in lookup)

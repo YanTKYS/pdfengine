@@ -1,12 +1,13 @@
-# Versions validated on Windows x64 / Python 3.12. This includes test dependencies.
+# Validated on Windows x64 / Python 3.12; pypdf 7.4.2 and pillow 13.0.0 on Linux x64 / Python 3.12 only
+# (docs/dependency-audit.md). This includes test dependencies.
 PyMuPDF==1.27.2.3
-pypdf==6.10.0
+pypdf==7.4.2
 uniseg==0.10.1
 uharfbuzz==0.55.0
 fonttools==4.64.0
 pytest==9.1.1
 reportlab==4.5.1
-pillow==12.3.0
+pillow==13.0.0
 charset-normalizer==3.5.1
 colorama==0.4.6
 iniconfig==2.3.0
